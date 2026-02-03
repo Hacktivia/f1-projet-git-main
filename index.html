@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F1 HUB - Boutique Officielle 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @font-face { font-family: 'F1-Wide'; src: url('https://www.formula1.com/etc/designs/fom-website/fonts/f1-wide/f1-wide.woff2') format('woff2'); }
+        @font-face { font-family: 'F1-Bold'; src: url('https://www.formula1.com/etc/designs/fom-website/fonts/f1-bold/f1-bold.woff2') format('woff2'); }
+        body { background: #000; color: #fff; font-family: 'F1-Bold', sans-serif; margin: 0; overflow-x: hidden; }
+        .f1-wide { font-family: 'F1-Wide', sans-serif; }
+        
+        /* HEADER & NAV */
+        header { z-index: 10000; position: fixed; top: 0; width: 100%; }
+        .top-bar { background: #e10600; height: 45px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; }
+        .main-nav { background: #000; height: 80px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .mega-menu { display: none; position: fixed; top: 125px; left: 0; width: 100%; background: #15151e; padding: 40px 60px; z-index: 9999; border-bottom: 5px solid #e10600; box-shadow: 0 50px 100px rgba(0,0,0,0.9); max-height: 80vh; overflow-y: auto; }
+        .nav-item-calendar:hover .mega-menu { display: block; }
+        
+        /* CALENDRIER GRID */
+        .calendar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px 30px; }
+        .calendar-item { display: flex; align-items: center; gap: 12px; cursor: pointer; transition: 0.2s; padding: 5px; border-radius: 5px; }
+        .calendar-item:hover { background: rgba(255,255,255,0.05); color: #e10600; }
+        .flag-box { width: 25px; height: 16px; object-fit: cover; border-radius: 2px; }
+
+        .page-section { display: none; padding-top: 150px; min-height: 100vh; }
+        .page-section.active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* PANIER & PAIEMENT */
+        .cart-overlay { display: none; position: fixed; right: 0; top: 0; height: 100%; width: 450px; background: #fff; color: #000; z-index: 20000; padding: 30px; box-shadow: -10px 0 30px rgba(0,0,0,0.5); border-left: 8px solid #e10600; }
+        .payment-method { border: 2px solid #eee; padding: 15px; border-radius: 10px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 15px; margin-bottom: 10px; }
+        .payment-method:hover, .payment-method.active { border-color: #e10600; background: #fff5f5; }
+        
+        .ticket-card { background: #fff; color: #000; border-radius: 12px; margin-bottom: 16px; border: 1px solid #eee; transition: 0.3s; }
+        .session-tab { background: #15151e; color: white; cursor: pointer; border-bottom: 4px solid transparent; opacity: 0.6; padding: 20px; text-align: center; }
+        .session-tab.active { background: #fff; color: #000; border-bottom-color: #e10600; opacity: 1; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="top-bar px-6">
+            <div class="max-w-7xl w-full flex justify-between uppercase tracking-widest">
+                <div class="flex gap-8"><span class="cursor-pointer" onclick="showSection('contact')">Aide & Contact</span><span>Tickets Officiels 2026</span></div>
+                <div class="flex gap-6 items-center"><i class="far fa-user cursor-pointer"></i>
+                    <div class="relative cursor-pointer" onclick="toggleCart()"><i class="fas fa-shopping-basket text-lg"></i>
+                        <span id="cart-qty" class="absolute -top-2 -right-3 bg-white text-red-600 text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="main-nav px-6">
+            <div class="max-w-7xl mx-auto h-full flex items-center justify-between">
+                <div class="flex items-center gap-12">
+                    <div class="text-3xl font-black italic f1-wide cursor-pointer" onclick="showSection('home')">F1<span class="text-red-600">HUB</span></div>
+                    <div class="flex items-center gap-10">
+                        <div class="nav-item-calendar h-20 flex items-center">
+                            <span class="text-[12px] font-black uppercase tracking-widest cursor-pointer hover:text-red-600">Saison 2026 <i class="fas fa-chevron-down ml-2 text-[9px]"></i></span>
+                            <div class="mega-menu"><h4 class="text-gray-500 text-[10px] font-black mb-6 uppercase tracking-widest">Calendrier Complet</h4><div class="calendar-grid" id="menu-inject"></div></div>
+                        </div>
+                        <button onclick="showSection('billetterie')" class="text-[12px] font-black uppercase tracking-widest hover:text-red-600">Billetterie</button>
+                        <button onclick="showSection('contact')" class="text-[12px] font-black uppercase tracking-widest hover:text-red-600">Contact</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div id="cart-sidebar" class="cart-overlay">
+        <div class="flex justify-between items-center mb-6 border-b pb-4"><h2 class="text-2xl font-black italic uppercase">Mon Panier</h2><i class="fas fa-times cursor-pointer text-xl" onclick="toggleCart()"></i></div>
+        <div id="cart-items" class="space-y-4 mb-6 overflow-y-auto max-h-[40%]"></div>
+        
+        <div id="payment-zone" class="hidden">
+            <h3 class="font-black uppercase text-xs mb-4 text-gray-500">Choisir un mode de paiement</h3>
+            <div class="payment-method active" onclick="selectPay(this)"><i class="fab fa-cc-visa text-2xl text-blue-800"></i><div><p class="font-bold text-sm leading-none">Carte de Crédit</p><p class="text-[10px] text-gray-400">Visa, Mastercard, AMEX</p></div></div>
+            <div class="payment-method" onclick="selectPay(this)"><i class="fab fa-apple-pay text-2xl"></i><div><p class="font-bold text-sm leading-none">Apple Pay</p></div></div>
+            <div class="payment-method" onclick="selectPay(this)"><i class="fab fa-paypal text-2xl text-blue-600"></i><div><p class="font-bold text-sm leading-none">PayPal</p></div></div>
+            
+            <div class="mt-6 space-y-3">
+                <input type="text" placeholder="Nom sur la carte" class="w-full border p-3 rounded text-sm">
+                <input type="text" placeholder="Numéro de carte" class="w-full border p-3 rounded text-sm">
+            </div>
+        </div>
+
+        <div class="border-t pt-4 mt-6">
+            <div class="flex justify-between font-black text-xl mb-6"><span>TOTAL</span><span id="cart-total">0,00 €</span></div>
+            <button id="main-cart-btn" onclick="showPayment()" class="w-full bg-red-600 text-white py-4 font-black italic uppercase rounded hover:bg-black transition">Vérifier la commande</button>
+        </div>
+    </div>
+
+    <section id="home" class="page-section active flex items-center justify-center text-center">
+        <div class="px-6"><h1 class="text-7xl md:text-9xl font-black f1-wide italic mb-10">WORLD<br><span class="text-red-600">CHAMPIONS</span></h1>
+        <button onclick="showSection('billetterie')" class="bg-red-600 text-white px-16 py-6 font-black f1-wide italic rounded hover:bg-white hover:text-black transition-all">ACCÉDER À LA BILLETTERIE</button></div>
+    </section>
+
+    <section id="billetterie" class="page-section container mx-auto px-6">
+        <h2 class="text-5xl font-black f1-wide italic mb-16 border-l-8 border-red-600 pl-8 uppercase">Saison 2026</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="grid-inject"></div>
+    </section>
+
+    <section id="details-gp" class="page-section bg-[#f4f4f4] text-black">
+        <div class="max-w-7xl mx-auto px-6 py-10">
+            <h2 id="det-title" class="text-6xl font-black f1-wide italic uppercase mb-12 tracking-tighter"></h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-1 mb-10 shadow-2xl">
+                <div class="session-tab active">3 JOURS</div><div class="session-tab">DIMANCHE</div><div class="session-tab">SAMEDI</div><div class="session-tab">VENDREDI</div>
+            </div>
+            <div class="grid lg:grid-cols-3 gap-12">
+                <div id="tickets-list" class="lg:col-span-2"></div>
+                <div><div class="sticky top-40 bg-white p-8 border rounded-2xl shadow-sm"><img id="det-map" src="" class="w-full h-auto transition-transform hover:scale-150 cursor-zoom-in"></div></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="page-section bg-[#f4f4f4] text-black">
+        <div class="max-w-4xl mx-auto px-6 py-10 text-center">
+            <h2 class="text-5xl font-black f1-wide italic uppercase mb-8">Contactez-nous</h2>
+            <div class="grid md:grid-cols-2 gap-8 mb-12">
+                <div class="bg-black text-white p-10 rounded-xl"><h3>TÉLÉPHONE</h3><p class="text-2xl font-black text-red-600">+44 20 3984 9372</p></div>
+                <div class="bg-black text-white p-10 rounded-xl"><h3>EMAIL</h3><p class="text-xl font-black text-red-600">support@f1hub.com</p></div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const gpData = [
+            { id: 1, name: "Australie", code: "au", price: 450, map: "https://media.formula1.com/image/upload/f_auto,q_auto:best/fom-website/2023/Circuit%20Maps%2016x9/Australia_Circuit" },
+            { id: 2, name: "Chine", code: "cn", price: 320, map: "https://media.formula1.com/image/upload/f_auto,q_auto:best/fom-website/2023/Circuit%20Maps%2016x9/China_Circuit" },
+            { id: 3, name: "Japon", code: "jp", price: 380, map: "https://media.formula1.com/image/upload/f_auto,q_auto:best/fom-website/2023/Circuit%20Maps%2016x9/Japan_Circuit" },
+            { id: 4, name: "Bahreïn", code: "bh", price: 310, map: "https://media.formula1.com/image/upload/f_auto,q_auto:best/fom-website/2023/Circuit%20Maps%2016x9/Bahrain_Circuit" },
+            { id: 5, name: "Arabie Saoudite", code: "sa", price: 385, map: "https://media.formula1.com/image/upload/f_auto,q_auto:best/fom-website/2023/Circuit%20Maps%2016x9/Saudi_Arabia_Circuit" },
+            { id: 6, name: "Miami", code: "us", price: 841, map: "https://media.formula1.com/image/upload/f_auto,q_auto:best/fom-website/2023/Circuit%20Maps%2016x9/Miami_Circuit" },
+            { id: 7, name: "Émilie-Romagne", code: "it", price: 290, map: "https://media.formula1.com/image/upload/f_auto,q_auto:best/fom-website/2023/Circuit%20Maps%2016x9/Emilia_Romagna_Circuit" },
+            { id: 8, name: "Monaco", code: "mc", price: 1250, map: "https://media.formula1.com/image/upload/f_auto,q_auto:best/fom-website/2023/Circuit%20Maps%2016x9/Monaco_Circuit" },
+            { id: 9, name: "Espagne", code: "es", price: 350, map: "https://media.formula1.com/image/upload/f_auto,q_auto:best/fom-website/2023/Circuit%20Maps%2016x9/Spain_Circuit" },
+            { id: 10, name: "Canada", code: "ca", price: 480, map: "https://media.formula1.com/image/upload/f_auto,q_auto:best/fom-website/2023/Circuit%20Maps%2016x9/Canada_Circuit" },
+            { id: 11, name: "Autriche", code: "at", price: 295, map: "https://media.formula1.com/image/upload/f_auto,q_auto:best/fom-website/2023/Circuit%20Maps%2016x9/Austria_Circuit" },
+            { id: 12, name: "Grande-Bretagne", code: "gb", price: 550, map: "https://media.formula1.com/image/upload/f_auto,q_auto:best/fom-website/2023/Circuit%20Maps%2016x9/Great_Britain_Circuit" },
+            { id: 13, name: "Belgique", code: "be", price: 420, map: "https://media.formula1.com/image/upload/f_auto,q_auto:best/fom-website/2023/Circuit%20Maps%2016x9/Belgium_Circuit" },
+            { id: 14, name: "Hongrie", code: "hu", price: 280, map: "https://media.formula1.com/image/upload/f_auto,q_auto:best/fom-website/2023/Circuit%20Maps%2016x9/Hungary_Circuit" },
+            { id: 15, name: "Pays-Bas", code: "nl", price: 410, map: "https://media.formula1.com/image/upload/f_auto,q_auto:best/fom-website/2023/Circuit%20Maps%2016x9/Netherlands_Circuit" },
+            { id: 16, name: "Italie", code: "it", price: 390, map: "https://media.formula1.com/image/upload/f_auto,q_auto:best/fom-website/2023/Circuit%20Maps%2016x9/Italy_Circuit" },
+            { id: 17, name: "Azerbaïdjan", code: "az", price: 340, map: "https://media.formula1.com/image/upload/f_auto,q_auto:best/fom-website/2023/Circuit%20Maps%2016x9/Azerbaijan_Circuit" },
+            { id: 18, name: "Singapour", code: "sg", price: 590, map: "https://media.formula1.com/image/upload/f_auto,q_auto:best/fom-website/2023/Circuit%20Maps%2016x9/Singapore_Circuit" },
+            { id: 19, name: "États-Unis", code: "us", price: 450, map: "https://media.formula1.com/image/upload/f_auto,q_auto:best/fom-website/2023/Circuit%20Maps%2016x9/USA_Circuit" },
+            { id: 20, name: "Mexique", code: "mx", price: 410, map: "https://media.formula1.com/image/upload/f_auto,q_auto:best/fom-website/2023/Circuit%20Maps%2016x9/Mexico_Circuit" },
+            { id: 21, name: "Brésil", code: "br", price: 320, map: "https://media.formula1.com/image/upload/f_auto,q_auto:best/fom-website/2023/Circuit%20Maps%2016x9/Brazil_Circuit" },
+            { id: 22, name: "Las Vegas", code: "us", price: 950, map: "https://media.formula1.com/image/upload/f_auto,q_auto:best/fom-website/2023/Circuit%20Maps%2016x9/Las_Vegas_Circuit" },
+            { id: 23, name: "Qatar", code: "qa", price: 380, map: "https://media.formula1.com/image/upload/f_auto,q_auto:best/fom-website/2023/Circuit%20Maps%2016x9/Qatar_Circuit" },
+            { id: 24, name: "Abou Dhabi", code: "ae", price: 600, map: "https://media.formula1.com/image/upload/f_auto,q_auto:best/fom-website/2023/Circuit%20Maps%2016x9/Abu_Dhabi_Circuit" }
+        ];
+
+        let cart = [];
+        window.onload = () => {
+            const menu = document.getElementById('menu-inject');
+            const grid = document.getElementById('grid-inject');
+            gpData.forEach(gp => {
+                const flag = `https://flagcdn.com/w40/${gp.code}.png`;
+                menu.innerHTML += `<div class="calendar-item" onclick="openGP(${gp.id})"><img src="${flag}" class="flag-box"><span class="text-[10px] font-black uppercase">${gp.name}</span></div>`;
+                grid.innerHTML += `<div class="bg-zinc-900 p-6 rounded-2xl border border-white/5 hover:border-red-600 transition-all cursor-pointer group" onclick="openGP(${gp.id})"><img src="${flag}" class="w-8 h-auto mb-4"><h3 class="text-xl font-black italic uppercase">${gp.name}</h3><p class="text-gray-500 text-[10px] font-black uppercase">Dès ${gp.price}€</p></div>`;
+            });
+        };
+
+        function showSection(id) {
+            document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            sidebar.style.display = sidebar.style.display === 'block' ? 'none' : 'block';
+            resetPaymentZone();
+            renderCart();
+        }
+
+        function openGP(id) {
+            const gp = gpData.find(g => g.id === id);
+            showSection('details-gp');
+            document.getElementById('det-title').innerText = gp.name;
+            document.getElementById('det-map').src = gp.map;
+            const offers = [{ n: "Tribune Principale", p: gp.price * 2.1 }, { n: "Virage 1", p: gp.price * 1.4 }, { n: "Admission Générale", p: gp.price }];
+            document.getElementById('tickets-list').innerHTML = offers.map(o => `
+                <div class="ticket-card p-6 flex justify-between items-center">
+                    <div><h4 class="text-xl font-black uppercase italic">${o.n}</h4><p class="text-red-600 text-[10px] font-black">3 Jours</p></div>
+                    <div class="text-right"><p class="text-2xl font-black mb-2">${o.p.toFixed(2)} €</p>
+                    <button onclick="addToCart('${gp.name}', '${o.n}', ${o.p})" class="bg-red-600 text-white px-6 py-2 rounded font-black text-xs uppercase">Ajouter</button></div>
+                </div>`).join('');
+        }
+
+        function addToCart(gp, tribune, price) {
+            cart.push({ gp, tribune, price });
+            document.getElementById('cart-qty').innerText = cart.length;
+            renderCart();
+            if(document.getElementById('cart-sidebar').style.display !== 'block') toggleCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            const totalEl = document.getElementById('cart-total');
+            if(cart.length === 0) { container.innerHTML = '<p class="text-gray-400 italic">Vide</p>'; totalEl.innerText = "0,00 €"; return; }
+            let total = 0;
+            container.innerHTML = cart.map((item, index) => {
+                total += item.price;
+                return `<div class="flex justify-between items-center text-xs border-b pb-2"><div><b>GP ${item.gp}</b><br>${item.tribune}</div><div>${item.price.toFixed(2)}€ <i class="fas fa-trash text-red-600 ml-2 cursor-pointer" onclick="removeFromCart(${index})"></i></div></div>`;
+            }).join('');
+            totalEl.innerText = total.toFixed(2) + " €";
+        }
+
+        function removeFromCart(index) { cart.splice(index, 1); document.getElementById('cart-qty').innerText = cart.length; renderCart(); }
+
+        function showPayment() {
+            if(cart.length === 0) return alert("Votre panier est vide");
+            document.getElementById('payment-zone').classList.remove('hidden');
+            document.getElementById('cart-items').classList.add('hidden');
+            const btn = document.getElementById('main-cart-btn');
+            btn.innerText = "Confirmer le paiement";
+            btn.onclick = executeFinalPay;
+        }
+
+        function resetPaymentZone() {
+            document.getElementById('payment-zone').classList.add('hidden');
+            document.getElementById('cart-items').classList.remove('hidden');
+            const btn = document.getElementById('main-cart-btn');
+            btn.innerText = "Vérifier la commande";
+            btn.onclick = showPayment;
+        }
+
+        function selectPay(el) {
+            document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function executeFinalPay() {
+            alert("Paiement en cours... Merci pour votre achat !");
+            cart = [];
+            document.getElementById('cart-qty').innerText = "0";
+            toggleCart();
+            showSection('home');
+        }
+    </script>
+</body>
+</html>
